@@ -67,6 +67,44 @@ body {
   border-radius: 9999px;
 }
 
+/* Preloader diagonal striped animated progress bar */
+@keyframes preloader-stripes {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 28.284px 0;
+  }
+}
+
+.striped-loading-fill {
+  background-color: #dc2626;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.24) 0px,
+    rgba(255, 255, 255, 0.24) 10px,
+    rgba(153, 27, 27, 0.45) 10px,
+    rgba(153, 27, 27, 0.45) 20px
+  );
+  background-size: 28.284px 28.284px;
+  animation: preloader-stripes 0.7s linear infinite;
+}
+
+@keyframes typewriter-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.typewriter-cursor {
+  animation: typewriter-blink 0.9s step-end infinite;
+}
+
 /* Base custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
