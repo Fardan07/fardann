@@ -1192,6 +1192,15 @@ const InteractiveLanyardCard = () => {
 
 const projectsData = [
   {
+    title: "AquaPulse",
+    category: "IoT & Edge-AI Web App",
+    year: "2026",
+    desc: "Sistem monitoring dan prediksi kualitas air akuarium pintar berbasis ESP32, Hybrid Edge-AI, dan micro-feeding dengan telemetri ketinggian, kejernihan, suhu air, serta deteksi populasi ikan secara real-time.",
+    tech: ["ESP32 IoT", "Hybrid Edge-AI", "MQTT / WebSocket", "Web Dashboard"],
+    image: "/foto-project/Project-AquaPulse.png",
+    github: "https://github.com/Fardan07/AquaPulse",
+  },
+  {
     title: "PajakPeta",
     category: "Civic Tech Web App",
     year: "2026",
@@ -1239,6 +1248,13 @@ const navItems = [
 
 const certificatesData = [
   {
+    title: "Multimedia In Action (MIA) 2026 — Web In Action",
+    issuer: "KSM Multimedia UPNVJ",
+    year: "2026",
+    category: "Kompetisi Web — Proyek PajakPeta",
+    image: "/foto-sertifikat/MIA 2026 - Fardan.png",
+  },
+  {
     title: "DigiUp Certification",
     issuer: "Telkom University",
     year: "2025",
@@ -1265,6 +1281,13 @@ const certificatesData = [
     year: "2025",
     category: "Pameran Proyek Perangkat Lunak",
     image: "/foto-sertifikat/Sefest - Fardan.png",
+  },
+  {
+    title: "Cyber Security Awareness",
+    issuer: "Telkom Indonesia & YPT",
+    year: "2024",
+    category: "Pelatihan Kesadaran Keamanan Siber",
+    image: "/foto-sertifikat/Cyber Security Awareness - Fardan.png",
   },
 ];
 
@@ -1767,7 +1790,7 @@ export default function Portfolio() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {certificatesData.map((cert, idx) => (
               <ScrollReveal
                 key={idx}
@@ -1785,7 +1808,7 @@ export default function Portfolio() {
                       src={cert.image}
                       alt={cert.title}
                       fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className="object-contain p-2 group-hover:scale-[1.03] transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
