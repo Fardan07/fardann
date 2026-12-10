@@ -1192,6 +1192,24 @@ const InteractiveLanyardCard = () => {
 
 const projectsData = [
   {
+    title: "Ojo Nganggur",
+    category: "Career Simulation Platform",
+    year: "2026",
+    desc: "Platform simulasi karier dan eksplorasi pekerjaan berbasis AI dengan rekomendasi profesi, simulasi tugas nyata, bimbingan mentor, pelacakan progres skill, dan pembuat portofolio digital.",
+    tech: ["Laravel", "PHP", "Blade", "JavaScript"],
+    image: "/foto-project/Project-OjoNganggur.jpg",
+    github: "https://github.com/vegaschoolskomda/sefest-2026",
+  },
+  {
+    title: "SoftiFy",
+    category: "Student Productivity App",
+    year: "2026",
+    desc: "Platform produktivitas pelajar dalam satu dashboard terpadu yang menggabungkan AI Assistant, sistem gamifikasi challenge dan leaderboard, manajemen tugas, target belajar, serta diary aktivitas.",
+    tech: ["Laravel", "PHP", "Tailwind CSS", "MySQL"],
+    image: "/foto-project/Project-SoftiFy.jpg",
+    github: "https://github.com/Dhafinz/SoftiFy",
+  },
+  {
     title: "AquaPulse",
     category: "IoT & Edge-AI Web App",
     year: "2026",
