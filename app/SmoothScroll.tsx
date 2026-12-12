@@ -10,22 +10,26 @@ export default function SmoothScroll({
 }) {
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.08, // The lower the value, the smoother/heavier the scroll
-      wheelMultiplier: 1,
+      lerp: 0.085,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+      autoResize: true,
     });
 
     const win = window as unknown as { lenis?: Lenis };
     win.lenis = lenis;
 
+    let rafId = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
 
     return () => {
+      cancelAnimationFrame(rafId);
       win.lenis = undefined;
       lenis.destroy();
     };
