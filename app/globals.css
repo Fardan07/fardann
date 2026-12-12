@@ -1,13 +1,24 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4f4f4;
+  --background: #faf9f6;
   --surface: #ffffff;
-  --foreground: #141414;
-  --muted: #52525b;
+  --foreground: #0f172a;
+  --muted: #475569;
   --accent: #2563eb;
-  --border: rgba(20, 20, 20, 0.08);
-  --border-hover: rgba(20, 20, 20, 0.18);
+  --border: rgba(15, 23, 42, 0.08);
+  --border-hover: rgba(15, 23, 42, 0.18);
+}
+
+.dark {
+  --background: #09090b;
+  --surface: #141418;
+  --foreground: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-hover: rgba(255, 255, 255, 0.22);
 }
 
 @theme inline {
@@ -38,6 +49,7 @@ html.lenis body {
 
 html {
   background-color: var(--background);
+  transition: background-color 0.3s ease;
 }
 
 body {
@@ -47,17 +59,17 @@ body {
   overflow-x: hidden;
 }
 
-/* Clean light frosted surface card */
+/* Frosted surface card (Light + Dark) */
 .surface-card {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid var(--border);
   border-radius: 1rem;
   box-shadow:
-    0 1px 2px rgba(20, 20, 20, 0.04),
-    0 12px 30px -16px rgba(20, 20, 20, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 30px -16px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
   transition: border-color 0.25s ease, background-color 0.25s ease,
     box-shadow 0.25s ease, transform 0.25s ease;
 }
@@ -66,15 +78,27 @@ body {
   background: rgba(255, 255, 255, 0.96);
   border-color: var(--border-hover);
   box-shadow:
-    0 2px 6px rgba(20, 20, 20, 0.05),
-    0 18px 36px -18px rgba(20, 20, 20, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 18px 36px -18px rgba(15, 23, 42, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
-/* Soft dot-grid background for Let's Collaborate section */
-.collaborate-dot-grid {
-  background-image: radial-gradient(#d4d4d8 1.4px, transparent 1.4px);
-  background-size: 28px 28px;
+.dark .surface-card {
+  background: rgba(23, 23, 28, 0.72);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 14px 32px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dark .surface-card:hover {
+  background: rgba(30, 30, 38, 0.88);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.45),
+    0 18px 38px -18px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 @keyframes typewriter-blink {
@@ -92,7 +116,7 @@ body {
   animation: typewriter-blink 0.85s step-end infinite;
 }
 
-/* Clean light scrollbar */
+/* Adaptive scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -100,9 +124,19 @@ body {
   background: #f4f4f5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #09090b;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
 }

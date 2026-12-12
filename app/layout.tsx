@@ -37,6 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${geistMono.variable} ${cormorantGaramond.variable} antialiased`}
     >
       <body className="min-h-screen flex flex-col">

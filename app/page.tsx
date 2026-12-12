@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { useTheme } from "next-themes";
 import {
   AnimatePresence,
   motion,
@@ -22,6 +29,8 @@ import {
   Layers,
   FolderGit2,
   Award,
+  Sun,
+  Moon,
 } from "lucide-react";
 import {
   FaLinkedin,
@@ -146,7 +155,7 @@ const WelcomeIntroOverlay = ({ phase }: WelcomeIntroOverlayProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-[#0F0F11] text-white flex items-center justify-center select-none pointer-events-auto"
+      className="fixed inset-0 z-40 bg-[#0F0F11] dark:bg-[#F8FAFC] text-white dark:text-slate-900 flex items-center justify-center select-none pointer-events-auto"
       role="status"
       aria-live="polite"
       aria-label="Welcome"
@@ -169,7 +178,9 @@ const WelcomeIntroOverlay = ({ phase }: WelcomeIntroOverlayProps) => {
               animate={isLocked ? { opacity: 1, y: 0 } : { opacity: 0.55, y: 0 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
               className={`inline-block min-w-[1.05ch] text-center will-change-transform ${
-                isLocked ? "text-white" : "text-neutral-400"
+                isLocked
+                  ? "text-white dark:text-slate-900"
+                  : "text-neutral-400 dark:text-slate-400"
               }`}
             >
               {displayChar}
@@ -210,7 +221,7 @@ const GeminiIcon = () => (
 const AntigravityIcon = () => (
   <svg
     viewBox="0 0 28 28"
-    className="w-7 h-7 text-[#141414]"
+    className="w-7 h-7 text-slate-900 dark:text-white transition-colors duration-300"
     fill="none"
     aria-hidden="true"
   >
@@ -262,7 +273,7 @@ const ClaudeIcon = () => (
 );
 
 const CodeSlashIcon = () => (
-  <span className="font-mono text-xl font-bold tracking-tighter text-[#2563EB] select-none leading-none">
+  <span className="font-mono text-xl font-bold tracking-tighter text-[#2563EB] dark:text-sky-400 select-none leading-none transition-colors duration-300">
     &lt;/&gt;
   </span>
 );
@@ -450,7 +461,7 @@ const OrbitalIconTile = ({
           whileHover={{ scale: 1.1, y: item.floatAmp - 3 }}
           aria-label={item.ariaLabel}
           title={item.ariaLabel}
-          className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white/70 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_14px_32px_rgba(0,0,0,0.09),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center will-change-transform cursor-default select-none"
+          className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white/80 dark:bg-white/10 backdrop-blur-xl backdrop-saturate-150 border border-slate-200/80 dark:border-white/15 shadow-[0_14px_32px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_14px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-center will-change-transform cursor-default select-none transition-colors duration-300"
         >
           {item.icon}
         </motion.div>
@@ -526,12 +537,12 @@ const HeroIntroSection = ({ heroReady }: { heroReady: boolean }) => {
               delay: heroReady ? 0.12 : 0,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="absolute top-0 sm:top-1 left-1 sm:left-2 font-display italic font-light text-base sm:text-xl md:text-2xl tracking-wide text-neutral-500 leading-none pointer-events-none"
+            className="absolute top-0 sm:top-1 left-1 sm:left-2 font-display italic font-light text-base sm:text-xl md:text-2xl tracking-wide text-slate-600 dark:text-slate-400 leading-none pointer-events-none transition-colors duration-300"
           >
             to my
           </motion.span>
 
-          <h1 className="font-display font-semibold text-6xl sm:text-8xl md:text-9xl tracking-tight text-[#141414] leading-[0.9]">
+          <h1 className="font-display font-semibold text-6xl sm:text-8xl md:text-9xl tracking-tight text-slate-900 dark:text-slate-50 leading-[0.9] transition-colors duration-300">
             Portofolio
           </h1>
         </div>
@@ -551,6 +562,8 @@ interface ShowcaseItem {
   year: string;
   desc: string;
   image: string;
+  width: number;
+  height: number;
   tech?: string[];
   github?: string;
   liveDemo?: string;
@@ -567,6 +580,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Platform simulasi karier dan eksplorasi pekerjaan berbasis AI dengan rekomendasi profesi, simulasi tugas nyata, bimbingan mentor, pelacakan progres skill, dan pembuat portofolio digital.",
     tech: ["Laravel", "PHP", "Blade", "JavaScript"],
     image: "/foto-project/Project-OjoNganggur.jpg",
+    width: 1024,
+    height: 472,
     github: "https://github.com/vegaschoolskomda/sefest-2026",
   },
   {
@@ -578,6 +593,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Platform produktivitas pelajar dalam satu dashboard terpadu yang menggabungkan AI Assistant, sistem gamifikasi challenge dan leaderboard, manajemen tugas, target belajar, serta diary aktivitas.",
     tech: ["Laravel", "PHP", "Tailwind CSS", "MySQL"],
     image: "/foto-project/Project-SoftiFy.jpg",
+    width: 1024,
+    height: 530,
     github: "https://github.com/Dhafinz/SoftiFy",
   },
   {
@@ -589,6 +606,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Sistem monitoring dan prediksi kualitas air akuarium pintar berbasis ESP32, Hybrid Edge-AI, dan micro-feeding dengan telemetri ketinggian, kejernihan, suhu air, serta deteksi populasi ikan secara real-time.",
     tech: ["ESP32 IoT", "Hybrid Edge-AI", "MQTT / WebSocket", "Web Dashboard"],
     image: "/foto-project/Project-AquaPulse.png",
+    width: 1024,
+    height: 576,
     github: "https://github.com/Fardan07/AquaPulse",
   },
   {
@@ -600,6 +619,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Aplikasi web pemetaan dan visualisasi data anggaran pajak daerah berbasis peta interaktif untuk memantau realisasi proyek publik dan laporan lapangan warga.",
     tech: ["React", "TypeScript", "Tailwind CSS", "Leaflet.js"],
     image: "/foto-project/Project-Pajakpeta.png",
+    width: 1270,
+    height: 667,
     github: "https://github.com/Fardan07/pajak-peta",
     liveDemo: "https://pajak-peta.vercel.app",
   },
@@ -612,6 +633,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Aplikasi web analisis dan pengecekan dokumen kontrak secara terstruktur untuk membedah klausul hukum dari berkas PDF atau DOCX menjadi poin ringkas yang mudah dipahami.",
     tech: ["React", "TypeScript", "Express.js", "PostgreSQL"],
     image: "/foto-project/ProjectCekkontrak.png",
+    width: 1267,
+    height: 657,
     github: "https://github.com/Fardan07/cek-kontrak",
   },
   {
@@ -623,6 +646,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Aplikasi web manajemen administrasi dan kesekretariatan kelas digital dengan pengaturan jadwal mata pelajaran, pencatatan tugas, dan generator pengingat WhatsApp otomatis.",
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
     image: "/foto-project/Project-Sekrekita.png",
+    width: 1279,
+    height: 669,
     github: "https://github.com/Fardan07/sekrekita",
     liveDemo: "https://sekrekita.vercel.app",
   },
@@ -635,6 +660,8 @@ const projectsData: ShowcaseItem[] = [
     desc: "Aplikasi pelaporan kerusakan fasilitas sekolah berbasis tiket dengan pelacakan status perbaikan.",
     tech: ["Laravel", "PHP", "Tailwind CSS", "MySQL"],
     image: "/foto-project/weblaporfasilitas.png",
+    width: 1893,
+    height: 998,
     github: "https://github.com/Fardan07/project_ukl_sija2",
   },
 ];
@@ -648,6 +675,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2026",
     desc: 'Sertifikat partisipasi kompetisi Web In Action Track pada ajang Multimedia In Action (MIA) 2026 di UPN "Veteran" Jakarta melalui pengembangan aplikasi web PajakPeta.',
     image: "/foto-sertifikat/MIA 2026 - Fardan.png",
+    width: 2250,
+    height: 1629,
   },
   {
     id: "digiup-2025",
@@ -657,6 +686,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2025",
     desc: "Sertifikasi kompetensi digital yang diselenggarakan oleh Telkom University untuk menguji penguasaan dasar pengembangan teknologi informasi.",
     image: "/foto-sertifikat/DigiUp Fardan.png",
+    width: 2339,
+    height: 1654,
   },
   {
     id: "elevalte-2025",
@@ -666,6 +697,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2025",
     desc: "Partisipasi aktif dalam rangkaian workshop dan ekshibisi teknologi ElevAlte 2025.",
     image: "/foto-sertifikat/ElevAlte - Fardan.png",
+    width: 2200,
+    height: 1700,
   },
   {
     id: "ficpactcup-2025",
@@ -675,6 +708,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2025",
     desc: "Sertifikat partisipasi pada kompetisi pengembangan web tingkat pelajar yang diselenggarakan oleh Ficpact Tech Committee.",
     image: "/foto-sertifikat/FicpactCup - Fardan.jpeg",
+    width: 1600,
+    height: 1131,
   },
   {
     id: "sefest-2025",
@@ -684,6 +719,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2025",
     desc: "Partisipasi dalam pameran proyek perangkat lunak pada ajang Sefest 2025.",
     image: "/foto-sertifikat/Sefest - Fardan.png",
+    width: 2340,
+    height: 1655,
   },
   {
     id: "cyber-security-2024",
@@ -693,6 +730,8 @@ const certificatesData: ShowcaseItem[] = [
     year: "2024",
     desc: 'Sertifikat kelulusan pelatihan Cyber Security Awareness bertema "Membangun Kesadaran Siber: Keamanan Digital untuk Generasi Masa Depan" oleh Telkom Indonesia & Yayasan Pendidikan Telkom.',
     image: "/foto-sertifikat/Cyber Security Awareness - Fardan.png",
+    width: 2250,
+    height: 1541,
   },
 ];
 
@@ -702,14 +741,24 @@ const skillsList = [
   { icon: <SiJavascript className="w-5 h-5 text-[#D9A700]" />, name: "JavaScript" },
   { icon: <SiTypescript className="w-5 h-5 text-[#3178C6]" />, name: "TypeScript" },
   { icon: <FaReact className="w-5 h-5 text-[#0EA5E9]" />, name: "React" },
-  { icon: <SiNextdotjs className="w-5 h-5 text-[#141414]" />, name: "Next.js" },
+  {
+    icon: (
+      <SiNextdotjs className="w-5 h-5 text-slate-900 dark:text-white transition-colors duration-300" />
+    ),
+    name: "Next.js",
+  },
   { icon: <SiTailwindcss className="w-5 h-5 text-[#06B6D4]" />, name: "Tailwind CSS" },
   { icon: <FaPhp className="w-5 h-5 text-[#6170B5]" />, name: "PHP" },
   { icon: <SiLaravel className="w-5 h-5 text-[#FF2D20]" />, name: "Laravel" },
   { icon: <SiMysql className="w-5 h-5 text-[#0088A9]" />, name: "MySQL" },
   { icon: <FaNodeJs className="w-5 h-5 text-[#339933]" />, name: "Node.js" },
   { icon: <FaPython className="w-5 h-5 text-[#3776AB]" />, name: "Python" },
-  { icon: <FaFigma className="w-5 h-5 text-[#141414]" />, name: "Figma" },
+  {
+    icon: (
+      <FaFigma className="w-5 h-5 text-slate-900 dark:text-white transition-colors duration-300" />
+    ),
+    name: "Figma",
+  },
 ];
 
 const navItems = [
@@ -871,166 +920,177 @@ const SpotlightShowcase = ({
   return (
     <section
       id={id}
-      className="pt-24 pb-20 md:pt-28 md:pb-24 px-4 sm:px-6 border-b border-neutral-300/50 bg-transparent scroll-mt-24"
+      className="pt-24 pb-20 md:pt-28 md:pb-24 px-4 sm:px-6 border-b border-slate-300/60 dark:border-white/10 bg-transparent scroll-mt-24 transition-colors duration-300"
     >
       <ScrollReveal>
         <div
           tabIndex={0}
           onKeyDown={handleStageKeyDown}
           aria-label={`${sectionTitle} carousel`}
-          className="max-w-6xl mx-auto bg-white/75 backdrop-blur-xl backdrop-saturate-150 rounded-[32px] shadow-[0_20px_60px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 px-4 py-10 sm:px-8 md:px-10 md:py-14 outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15"
+          className="relative overflow-hidden max-w-6xl mx-auto bg-white/60 backdrop-blur-xl backdrop-saturate-150 border border-slate-200/80 shadow-[0_20px_60px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.9)] dark:bg-neutral-900/55 dark:backdrop-blur-xl dark:backdrop-saturate-150 dark:border-white/12 dark:shadow-[0_20px_60px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-[32px] px-4 py-10 sm:px-8 md:px-10 md:py-14 outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 dark:focus-visible:ring-white/25 transition-colors duration-300"
         >
-          {/* Centered Clean Header + Animated Active Item Subtitle */}
-          <div className="text-center mb-8 md:mb-10">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414]">
-              {sectionTitle}
-            </h2>
-            <div className="mt-2 min-h-[1.75rem] flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={activeItem.id}
-                  initial={{ opacity: 0, y: direction > 0 ? 8 : -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: direction > 0 ? -8 : 8 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-sm sm:text-base font-medium text-neutral-500"
-                >
-                  {activeItem.title}
-                </motion.p>
-              </AnimatePresence>
+          {/* Subtle Ambient Glass Highlight */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/55 via-transparent to-slate-200/25 dark:from-white/[0.05] dark:via-transparent dark:to-sky-500/[0.04]"
+          />
+
+          <div className="relative z-10">
+            {/* Centered Clean Header + Animated Active Item Subtitle */}
+            <div className="text-center mb-8 md:mb-10">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 transition-colors duration-300">
+                {sectionTitle}
+              </h2>
+              <div className="mt-2 min-h-[1.75rem] flex items-center justify-center overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.p
+                    key={activeItem.id}
+                    initial={{ opacity: 0, y: direction > 0 ? 8 : -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: direction > 0 ? -8 : 8 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300"
+                  >
+                    {activeItem.title}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
             </div>
-          </div>
 
-          {/* Directional Smooth-Slide Stage + Frosted Glass Arrow Controls */}
-          <div className="relative px-11 sm:px-14 md:px-16">
-            {/* Prev Arrow Button (Frosted Glass) */}
-            <button
-              type="button"
-              onClick={() => paginate(-1)}
-              aria-label={`Sebelumnya di ${sectionTitle}`}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white/75 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.09),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-neutral-700 hover:text-[#141414] hover:scale-105 active:scale-95 transition-[transform,color,background-color,border-color] duration-200 cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-
-            {/* Clipped Smooth-Sliding Stage */}
-            <motion.div
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.14}
-              onDragEnd={handleDragEnd}
-              className={`relative w-full ${stageHeightClass} overflow-hidden flex items-center justify-center touch-pan-y`}
-            >
-              <AnimatePresence
-                initial={false}
-                custom={direction}
-                mode="popLayout"
+            {/* Directional Smooth-Slide Stage + High-Contrast Frosted Glass Arrow Controls */}
+            <div className="relative px-11 sm:px-14 md:px-16">
+              {/* Prev Arrow Button */}
+              <button
+                type="button"
+                onClick={() => paginate(-1)}
+                aria-label={`Sebelumnya di ${sectionTitle}`}
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white/90 text-slate-800 border border-slate-200/80 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 dark:bg-neutral-800/85 dark:text-white dark:border-white/15 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] dark:hover:bg-white dark:hover:text-slate-950 dark:hover:border-white backdrop-blur-md flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,color,background-color,border-color] duration-200 cursor-pointer"
               >
-                {visibleCards.map(({ slot, item }) => {
-                  const isActive = slot === 0;
-                  return (
-                    <motion.div
-                      key={item.id}
-                      custom={direction}
-                      variants={
-                        isDesktop ? desktopCardVariants : mobileCardVariants
-                      }
-                      initial="enter"
-                      animate={
-                        isDesktop
-                          ? desktopCardVariants.center(slot)
-                          : mobileCardVariants.center()
-                      }
-                      exit="exit"
-                      transition={slideSpring}
-                      onClick={() => {
-                        if (slot === -1) paginate(-1);
-                        else if (slot === 1) paginate(1);
-                        else setSelectedItem(item);
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              {/* Clipped Smooth-Sliding Stage */}
+              <motion.div
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.14}
+                onDragEnd={handleDragEnd}
+                className={`relative w-full ${stageHeightClass} overflow-hidden flex items-center justify-center touch-pan-y`}
+              >
+                <AnimatePresence
+                  initial={false}
+                  custom={direction}
+                  mode="popLayout"
+                >
+                  {visibleCards.map(({ slot, item }) => {
+                    const isActive = slot === 0;
+                    return (
+                      <motion.div
+                        key={item.id}
+                        custom={direction}
+                        variants={
+                          isDesktop ? desktopCardVariants : mobileCardVariants
+                        }
+                        initial="enter"
+                        animate={
+                          isDesktop
+                            ? desktopCardVariants.center(slot)
+                            : mobileCardVariants.center()
+                        }
+                        exit="exit"
+                        transition={slideSpring}
+                        onClick={() => {
                           if (slot === -1) paginate(-1);
                           else if (slot === 1) paginate(1);
                           else setSelectedItem(item);
-                        }
-                      }}
-                      aria-label={
-                        isActive
-                          ? `Buka detail ${item.title}`
-                          : `Pindah ke ${item.title}`
-                      }
-                      className={`absolute ${
-                        isDesktop ? "w-[36%]" : "w-[94%] max-w-[420px]"
-                      } group cursor-pointer select-none will-change-transform`}
-                    >
-                      <div
-                        className={`overflow-hidden bg-white border ${
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            if (slot === -1) paginate(-1);
+                            else if (slot === 1) paginate(1);
+                            else setSelectedItem(item);
+                          }
+                        }}
+                        aria-label={
                           isActive
-                            ? "rounded-2xl md:rounded-3xl border-neutral-200/90 shadow-[0_24px_54px_-18px_rgba(0,0,0,0.22)]"
-                            : "rounded-2xl border-neutral-200/70 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.12)]"
-                        }`}
+                            ? `Buka detail ${item.title}`
+                            : `Pindah ke ${item.title}`
+                        }
+                        className={`absolute ${
+                          isDesktop ? "w-[36%]" : "w-[94%] max-w-[420px]"
+                        } group cursor-pointer select-none will-change-transform`}
                       >
-                        {/* Clean Padded Frame + Contained Image (100% Uncropped) */}
-                        <div className="p-2 sm:p-2.5 bg-white">
-                          <div
-                            className={`relative ${aspectClass} w-full overflow-hidden rounded-xl bg-white`}
-                          >
-                            <Image
-                              src={item.image}
-                              alt={item.title}
-                              fill
-                              sizes={
+                        <div
+                          className={`overflow-hidden rounded-3xl bg-white/90 border border-slate-200/70 text-slate-900 dark:bg-neutral-900/85 dark:border-white/15 dark:text-white backdrop-blur-md transition-colors duration-300 ${
+                            isActive
+                              ? "shadow-lg dark:shadow-2xl"
+                              : "shadow-md dark:shadow-xl"
+                          }`}
+                        >
+                          {/* Tightly Wrapped Rounded Image (100% Uncropped, Smooth Corners) */}
+                          <div className={`relative w-full ${aspectClass}`}>
+                            <div className="absolute inset-0 p-2.5 sm:p-3 flex items-center justify-center">
+                              <Image
+                                src={item.image}
+                                alt={item.title}
+                                width={item.width}
+                                height={item.height}
+                                sizes={
+                                  isActive
+                                    ? "(max-width: 768px) 84vw, 38vw"
+                                    : "26vw"
+                                }
+                                className={`block max-w-full max-h-full w-auto h-auto rounded-xl md:rounded-2xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-500 ease-out ${
+                                  isActive ? "group-hover:scale-[1.02]" : ""
+                                }`}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Minimal Initial Footer: Title Only */}
+                          <div className="px-4 py-3 border-t border-slate-200/70 dark:border-white/10 text-center">
+                            <h3
+                              className={`font-semibold truncate ${
                                 isActive
-                                  ? "(max-width: 768px) 84vw, 38vw"
-                                  : "26vw"
-                              }
-                              className={`w-full h-full object-contain transition-transform duration-500 ease-out ${
-                                isActive ? "group-hover:scale-[1.02]" : ""
+                                  ? "text-sm sm:text-base text-slate-900 dark:text-slate-100"
+                                  : "text-xs text-slate-700 dark:text-slate-300"
                               }`}
-                            />
+                            >
+                              {item.title}
+                            </h3>
                           </div>
                         </div>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </motion.div>
 
-                        {/* Minimal Initial Footer: Title Only */}
-                        <div className="px-4 py-3 bg-white border-t border-neutral-100 text-center">
-                          <h3
-                            className={`font-semibold text-[#141414] truncate ${
-                              isActive ? "text-sm sm:text-base" : "text-xs"
-                            }`}
-                          >
-                            {item.title}
-                          </h3>
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
+              {/* Next Arrow Button */}
+              <button
+                type="button"
+                onClick={() => paginate(1)}
+                aria-label={`Berikutnya di ${sectionTitle}`}
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white/90 text-slate-800 border border-slate-200/80 shadow-md hover:bg-slate-900 hover:text-white hover:border-slate-900 dark:bg-neutral-800/85 dark:text-white dark:border-white/15 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] dark:hover:bg-white dark:hover:text-slate-950 dark:hover:border-white backdrop-blur-md flex items-center justify-center hover:scale-105 active:scale-95 transition-[transform,color,background-color,border-color] duration-200 cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
 
-            {/* Next Arrow Button (Frosted Glass) */}
-            <button
-              type="button"
-              onClick={() => paginate(1)}
-              aria-label={`Berikutnya di ${sectionTitle}`}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white/75 backdrop-blur-xl backdrop-saturate-150 border border-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.09),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-neutral-700 hover:text-[#141414] hover:scale-105 active:scale-95 transition-[transform,color,background-color,border-color] duration-200 cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Minimal Index Counter & Hint */}
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs font-mono text-neutral-400">
-            <span className="tabular-nums text-neutral-700 font-medium">
-              {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(total).padStart(2, "0")}
-            </span>
-            <span className="hidden sm:inline text-neutral-300">·</span>
-            <span>Klik gambar untuk detail</span>
+            {/* Minimal Index Counter & Hint */}
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-xs font-mono text-slate-600 dark:text-slate-300">
+              <span className="tabular-nums text-slate-900 dark:text-slate-100 font-semibold">
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(total).padStart(2, "0")}
+              </span>
+              <span className="hidden sm:inline text-slate-400 dark:text-slate-500">
+                ·
+              </span>
+              <span>Klik gambar untuk detail</span>
+            </div>
           </div>
         </div>
       </ScrollReveal>
@@ -1062,31 +1122,30 @@ const SpotlightShowcase = ({
               }}
               onClick={(e) => e.stopPropagation()}
               data-lenis-prevent
-              className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto md:overflow-hidden bg-white rounded-3xl shadow-2xl border border-neutral-100 cursor-default"
+              className="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto md:overflow-hidden bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-slate-200/80 dark:border-white/15 cursor-default"
             >
               {/* Close Button (X) */}
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Tutup detail"
-                className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-white/95 hover:bg-neutral-100 border border-neutral-200 text-neutral-700 hover:text-[#141414] flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-white/95 dark:bg-neutral-800/90 hover:bg-slate-900 dark:hover:bg-white backdrop-blur-md border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:text-white dark:hover:text-slate-950 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="grid grid-cols-1 md:grid-cols-12">
-                {/* Left (~58%): Clean Padded Uncropped Image */}
-                <div className="md:col-span-7 bg-neutral-50/70 p-5 sm:p-7 flex items-center justify-center border-b md:border-b-0 md:border-r border-neutral-100">
-                  <div
-                    className={`relative w-full ${aspectClass} overflow-hidden rounded-2xl bg-white border border-neutral-200/80 p-2`}
-                  >
-                    <div className="relative w-full h-full overflow-hidden rounded-xl bg-white">
+                {/* Left (~58%): Tightly Wrapped Uncropped Image with Smooth Rounded Corners */}
+                <div className="md:col-span-7 bg-slate-100/70 dark:bg-white/[0.03] p-5 sm:p-7 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200/70 dark:border-white/10">
+                  <div className={`relative w-full ${aspectClass}`}>
+                    <div className="absolute inset-0 p-1 sm:p-2 flex items-center justify-center">
                       <Image
                         src={selectedItem.image}
                         alt={selectedItem.title}
-                        fill
+                        width={selectedItem.width}
+                        height={selectedItem.height}
                         sizes="(max-width: 768px) 90vw, 520px"
-                        className="w-full h-full object-contain"
+                        className="block max-w-full max-h-full w-auto h-auto rounded-xl md:rounded-2xl overflow-hidden shadow-md ring-1 ring-black/5 dark:ring-white/10"
                       />
                     </div>
                   </div>
@@ -1095,30 +1154,32 @@ const SpotlightShowcase = ({
                 {/* Right (~42%): Spacious Readable Info Panel */}
                 <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-mono text-neutral-500 mb-2 pr-8">
+                    <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 mb-2 pr-8">
                       <span>{selectedItem.meta}</span>
-                      <span className="text-neutral-300">·</span>
+                      <span className="text-slate-300 dark:text-slate-600">
+                        ·
+                      </span>
                       <span className="tabular-nums">{selectedItem.year}</span>
                     </div>
 
-                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[#141414] leading-snug mb-3">
+                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-snug mb-3">
                       {selectedItem.title}
                     </h3>
 
-                    <p className="text-sm text-neutral-600 leading-relaxed">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {selectedItem.desc}
                     </p>
 
                     {selectedItem.tech && selectedItem.tech.length > 0 && (
                       <div className="mt-5">
-                        <span className="block text-[11px] font-mono uppercase tracking-wider text-neutral-400 mb-2">
+                        <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                           Tech Stack
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {selectedItem.tech.map((t) => (
                             <span
                               key={t}
-                              className="text-xs font-mono text-neutral-700 bg-neutral-100 border border-neutral-200/80 px-2.5 py-1 rounded-full"
+                              className="text-xs font-mono text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 border border-slate-200/80 dark:border-white/12 px-2.5 py-1 rounded-full"
                             >
                               {t}
                             </span>
@@ -1129,13 +1190,13 @@ const SpotlightShowcase = ({
                   </div>
 
                   {/* Action Links */}
-                  <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-neutral-100">
+                  <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-200/70 dark:border-white/10">
                     {selectedItem.github && (
                       <a
                         href={selectedItem.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141414] text-white text-xs font-medium hover:bg-[#2563EB] transition-colors"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-medium hover:bg-[#2563EB] dark:hover:bg-slate-200 transition-colors"
                       >
                         <FaGithub className="w-4 h-4" />
                         <span>Source GitHub</span>
@@ -1148,7 +1209,7 @@ const SpotlightShowcase = ({
                         href={selectedItem.liveDemo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200/80 text-[#141414] text-xs font-medium transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-900 dark:text-slate-100 text-xs font-medium transition-colors"
                       >
                         <span>Live Demo</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1161,7 +1222,7 @@ const SpotlightShowcase = ({
                           href={selectedItem.credentialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#141414] text-white text-xs font-medium hover:bg-[#2563EB] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs font-medium hover:bg-[#2563EB] dark:hover:bg-slate-200 transition-colors"
                         >
                           <span>Lihat Kredensial</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1170,7 +1231,7 @@ const SpotlightShowcase = ({
 
                     {variant === "certificates" &&
                       !selectedItem.credentialUrl && (
-                        <span className="text-xs font-mono text-neutral-500">
+                        <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
                           Diterbitkan oleh {selectedItem.subtitle} (
                           {selectedItem.year})
                         </span>
@@ -1228,7 +1289,7 @@ const CollaborateSection = ({ onScrollTop }: CollaborateSectionProps) => {
   };
 
   const bubbleBaseClass =
-    "bg-white/75 backdrop-blur-xl backdrop-saturate-150 rounded-full px-5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] border border-white/80 flex items-center gap-3 text-sm md:text-base font-medium text-neutral-800 hover:border-neutral-900 hover:bg-[#141414] hover:text-white transition-colors duration-200 cursor-pointer whitespace-nowrap";
+    "bg-white/85 dark:bg-neutral-900/80 backdrop-blur-xl backdrop-saturate-150 rounded-full px-5 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)] border border-slate-200/80 dark:border-white/15 flex items-center gap-3 text-sm md:text-base font-medium text-slate-800 dark:text-slate-100 hover:border-slate-900 hover:bg-slate-900 hover:text-white dark:hover:border-white dark:hover:bg-white dark:hover:text-slate-950 transition-colors duration-200 cursor-pointer whitespace-nowrap";
 
   return (
     <footer
@@ -1236,19 +1297,13 @@ const CollaborateSection = ({ onScrollTop }: CollaborateSectionProps) => {
       ref={sectionRef}
       className="min-h-[85vh] flex flex-col justify-between relative overflow-hidden bg-transparent pt-12 scroll-mt-24"
     >
-      {/* Dot-Grid Overlay with Radial Edge Fade */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 collaborate-dot-grid [mask-image:radial-gradient(ellipse_78%_74%_at_50%_50%,#000_42%,transparent_100%)]"
-      />
-
       {/* Main Centered Stage */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-24 md:py-28">
         <div className="relative w-full max-w-4xl flex flex-col items-center justify-center md:min-h-[340px]">
           {/* Stage 1: Typewriter Headline */}
           <h2
             aria-label={COLLABORATE_TEXT}
-            className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-[#1E1E1E] text-center min-h-[1.2em] flex items-center justify-center"
+            className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-slate-900 dark:text-slate-50 text-center min-h-[1.2em] flex items-center justify-center transition-colors duration-300"
           >
             <span>{COLLABORATE_TEXT.slice(0, typedCount)}</span>
             <motion.span
@@ -1256,7 +1311,7 @@ const CollaborateSection = ({ onScrollTop }: CollaborateSectionProps) => {
               initial={{ opacity: 0 }}
               animate={{ opacity: isInView && !typingDone ? 1 : 0 }}
               transition={{ duration: 0.35 }}
-              className="typewriter-cursor inline-block w-[3px] h-[0.9em] bg-[#1E1E1E] ml-1.5 rounded-full"
+              className="typewriter-cursor inline-block w-[3px] h-[0.9em] bg-slate-900 dark:bg-slate-50 ml-1.5 rounded-full"
             />
           </h2>
 
@@ -1502,19 +1557,71 @@ const CollaborateSection = ({ onScrollTop }: CollaborateSectionProps) => {
       </div>
 
       {/* Minimal Bottom Footer Bar (Copyright + Back to Top ONLY) */}
-      <div className="relative z-10 border-t border-neutral-200/70 bg-white/65 backdrop-blur-xl px-4 sm:px-6 pt-5 pb-24 md:py-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-neutral-500">
+      <div className="relative z-10 border-t border-slate-200/80 dark:border-white/10 bg-white/45 dark:bg-neutral-950/45 backdrop-blur-md px-4 sm:px-6 pt-5 pb-24 md:py-5 transition-colors duration-300">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-600 dark:text-slate-400">
           <p>© 2026 Muhammad Fardan</p>
           <a
             href="#about"
             onClick={onScrollTop}
-            className="text-neutral-600 hover:text-[#141414] transition-colors"
+            className="text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors"
           >
             Kembali ke atas ↑
           </a>
         </div>
       </div>
     </footer>
+  );
+};
+
+/* ============================================================================
+   7.5 Hydration-Safe Dark / Light Mode Toggle Button (Inside Glass Navbar)
+   ============================================================================ */
+const subscribeNoop = () => () => {};
+
+const ThemeToggleButton = () => {
+  const { resolvedTheme, setTheme } = useTheme();
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+
+  const isDark = isClient && resolvedTheme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? "Beralih ke Light Mode" : "Beralih ke Dark Mode"}
+      title={isDark ? "Light Mode" : "Dark Mode"}
+      className="relative w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.06] dark:hover:bg-white/12 transition-colors cursor-pointer"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {isDark ? (
+          <motion.span
+            key="sun"
+            initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={{ rotate: 65, scale: 0.6, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="flex items-center justify-center"
+          >
+            <Sun className="w-4 h-4 text-amber-400" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="moon"
+            initial={{ rotate: 65, scale: 0.6, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={{ rotate: -65, scale: 0.6, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="flex items-center justify-center"
+          >
+            <Moon className="w-4 h-4" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
   );
 };
 
@@ -1657,28 +1764,34 @@ export default function Portfolio() {
           duration: introPhase === "revealing" ? 0.9 : 0,
           ease: [0.76, 0, 0.24, 1],
         }}
-        className={`relative bg-transparent text-[#141414] selection:bg-[#141414] selection:text-white ${
+        className={`relative bg-transparent text-slate-900 dark:text-slate-50 selection:bg-slate-900 selection:text-white dark:selection:bg-white dark:selection:text-slate-950 transition-colors duration-300 ${
           isIntroActive
             ? "h-screen overflow-hidden z-50"
             : "min-h-screen overflow-x-clip z-0"
         }`}
       >
-        {/* Persistent Fixed Full-Page Grid Background */}
+        {/* Global Base Color Layer (#FAF9F6 Light / #09090B Dark) */}
         <div
           aria-hidden="true"
-          className="fixed inset-0 -z-10 pointer-events-none bg-repeat bg-top"
+          className="fixed inset-0 -z-20 pointer-events-none bg-[#FAF9F6] dark:bg-[#09090B] transition-colors duration-300"
+        />
+
+        {/* Single Persistent Global Grid Background from bg-grid.jpg (dark:invert ONLY on this layer) */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 -z-10 pointer-events-none bg-repeat bg-top dark:invert dark:opacity-80 dark:contrast-110 transition-[opacity,filter] duration-300"
           style={{
             backgroundImage: "url('/bg-grid.jpg')",
             backgroundSize: "576px 1024px",
           }}
         />
 
-        {/* Apple-Style Frosted Glass Floating Navigation */}
+        {/* Apple-Style Frosted Glass Floating Navigation + Dark/Light Mode Toggle */}
         <nav
           aria-label="Navigasi utama"
-          className="fixed bottom-4 md:bottom-auto md:top-5 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md md:w-auto md:max-w-none bg-white/60 backdrop-blur-xl backdrop-saturate-150 border border-white/70 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] rounded-full px-1.5 py-1.5 md:px-2 md:py-1.5"
+          className="fixed bottom-4 md:bottom-auto md:top-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md md:w-auto md:max-w-none bg-white/70 dark:bg-neutral-900/65 backdrop-blur-xl backdrop-saturate-150 border border-slate-200/80 dark:border-white/15 shadow-[0_8px_32px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] rounded-full px-1.5 py-1.5 md:px-2 md:py-1.5 flex items-center transition-colors duration-300"
         >
-          <ul className="grid grid-cols-5 md:flex items-center md:gap-1">
+          <ul className="flex-1 grid grid-cols-5 md:flex items-center md:gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.id;
@@ -1690,13 +1803,15 @@ export default function Portfolio() {
                     aria-current={isActive ? "page" : undefined}
                     className={`w-full md:w-auto flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 py-1.5 px-1 md:px-4 md:py-2 rounded-full text-[9.5px] min-[375px]:text-[10.5px] md:text-xs font-mono tracking-tight md:tracking-normal whitespace-nowrap transition-colors ${
                       isActive
-                        ? "bg-neutral-900 text-white font-semibold shadow-sm"
-                        : "text-neutral-700 hover:text-neutral-950 hover:bg-black/[0.05]"
+                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-semibold shadow-sm"
+                        : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-900/[0.06] dark:hover:bg-white/10"
                     }`}
                   >
                     <Icon
                       className={`w-3.5 h-3.5 md:hidden shrink-0 transition-colors ${
-                        isActive ? "text-white" : "text-neutral-600"
+                        isActive
+                          ? "text-white dark:text-slate-950"
+                          : "text-slate-600 dark:text-slate-300"
                       }`}
                     />
                     <span>{item.label}</span>
@@ -1705,6 +1820,13 @@ export default function Portfolio() {
               );
             })}
           </ul>
+
+          <div
+            aria-hidden="true"
+            className="mx-1 md:mx-1.5 h-5 w-px bg-slate-300/80 dark:bg-white/15 shrink-0"
+          />
+
+          <ThemeToggleButton />
         </nav>
 
         {/* 1. Hero Section ("to my" + "Portofolio" + 7 Frosted Glass Icon Tiles) */}
@@ -1713,14 +1835,14 @@ export default function Portfolio() {
         {/* 2. About Me Section */}
         <section
           id="profil"
-          className="bg-transparent border-b border-neutral-300/50 pt-24 pb-20 md:pt-28 md:pb-24 scroll-mt-24"
+          className="bg-transparent border-b border-slate-300/60 dark:border-white/10 pt-24 pb-20 md:pt-28 md:pb-24 scroll-mt-24 transition-colors duration-300"
         >
           <div className="max-w-6xl mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
               {/* Left Column: Clean Studio Portrait Card */}
               <ScrollReveal className="md:col-span-5" delay={0}>
-                <div className="max-w-sm mx-auto md:max-w-none rounded-2xl border border-neutral-200/80 overflow-hidden shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)] bg-white">
-                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-neutral-100">
+                <div className="max-w-sm mx-auto md:max-w-none rounded-2xl border border-slate-200/80 dark:border-white/15 overflow-hidden shadow-[0_18px_40px_-20px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] bg-white dark:bg-neutral-900 transition-colors duration-300">
+                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-slate-100 dark:bg-neutral-800">
                     <Image
                       src="/fardanportofolio - Diedit.png"
                       alt="Foto profil Muhammad Fardan"
@@ -1729,11 +1851,11 @@ export default function Portfolio() {
                       className="object-cover object-[center_5%] scale-[1.02] contrast-[1.04]"
                     />
                   </div>
-                  <div className="px-5 py-4 border-t border-neutral-200/80 bg-white">
-                    <span className="block text-xs font-mono font-semibold uppercase tracking-widest text-[#2563EB] mb-0.5">
+                  <div className="px-5 py-4 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-neutral-900 transition-colors duration-300">
+                    <span className="block text-xs font-mono font-semibold uppercase tracking-widest text-[#2563EB] dark:text-sky-400 mb-0.5">
                       HI, I&apos;M
                     </span>
-                    <p className="text-xl sm:text-2xl font-bold tracking-tight text-[#141414] leading-tight">
+                    <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 leading-tight">
                       Muhammad Fardan
                     </p>
                   </div>
@@ -1742,18 +1864,18 @@ export default function Portfolio() {
 
               {/* Right Column: About Me Heading + Copy + Highlights */}
               <ScrollReveal className="md:col-span-7" delay={0.12}>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414] mb-6">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 mb-6 transition-colors duration-300">
                   About Me
                 </h2>
 
-                <div className="space-y-4 text-sm sm:text-base text-neutral-600 leading-relaxed">
+                <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed transition-colors duration-300">
                   <p>
                     Halo, saya{" "}
-                    <span className="text-[#141414] font-semibold">
+                    <span className="text-slate-900 dark:text-slate-50 font-semibold">
                       Muhammad Fardan
                     </span>
                     —siswa jurusan{" "}
-                    <span className="text-[#141414] font-medium">
+                    <span className="text-slate-900 dark:text-slate-50 font-medium">
                       Sistem Informatika, Jaringan, dan Aplikasi (SIJA)
                     </span>{" "}
                     di SMK Telkom Sidoarjo. Saya berfokus pada pengembangan
@@ -1782,10 +1904,10 @@ export default function Portfolio() {
                       className="h-full"
                     >
                       <div className="surface-card p-3.5 h-full">
-                        <span className="block text-[10px] font-mono uppercase tracking-wider text-neutral-500 mb-1">
+                        <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
                           {item.label}
                         </span>
-                        <span className="text-xs sm:text-sm font-semibold text-[#141414]">
+                        <span className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
                           {item.value}
                         </span>
                       </div>
@@ -1800,12 +1922,12 @@ export default function Portfolio() {
         {/* 3. Skills & Tools Section */}
         <section
           id="skills"
-          className="pt-24 pb-20 md:pt-28 md:pb-24 px-4 sm:px-6 border-b border-neutral-300/50 bg-transparent scroll-mt-24"
+          className="pt-24 pb-20 md:pt-28 md:pb-24 px-4 sm:px-6 border-b border-slate-300/60 dark:border-white/10 bg-transparent scroll-mt-24 transition-colors duration-300"
         >
           <div className="max-w-6xl mx-auto">
             <ScrollReveal>
               <div className="text-center mb-10 md:mb-12">
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#141414]">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50 transition-colors duration-300">
                   Skills &amp; Tools
                 </h2>
               </div>
@@ -1819,8 +1941,8 @@ export default function Portfolio() {
                   y={16}
                   className="h-full"
                 >
-                  <div className="surface-card px-4 py-3.5 h-full flex items-center gap-3 text-neutral-700 hover:text-[#141414]">
-                    <span className="w-9 h-9 rounded-xl bg-neutral-100/90 border border-black/[0.04] flex items-center justify-center shrink-0">
+                  <div className="surface-card px-4 py-3.5 h-full flex items-center gap-3 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white">
+                    <span className="w-9 h-9 rounded-xl bg-slate-100/90 dark:bg-white/10 border border-slate-200/60 dark:border-white/10 flex items-center justify-center shrink-0 transition-colors duration-300">
                       {skill.icon}
                     </span>
                     <span className="text-xs sm:text-sm font-medium truncate">
